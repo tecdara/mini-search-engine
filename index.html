@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kestrel Search</title>
+    <meta
+      name="description"
+      content="A modern client-side mini search engine with inverted indexing, TF-IDF ranking, live autocomplete, custom document indexing, dark mode, and 5-language RTL-ready localization."
+    />
+    <meta property="og:title" content="Kestrel Search" />
+    <meta
+      property="og:description"
+      content="A modern client-side mini search engine with inverted indexing, TF-IDF ranking, live autocomplete, custom document indexing, dark mode, and 5-language RTL-ready localization."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Fonts: Plus Jakarta Sans (Display/UI), DM Sans (Body), JetBrains Mono (Tabular Telemetry & URLs) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..600;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body class="view-home">
+    <!-- Top Header Bar -->
+    <header class="top-header" role="banner">
+      <div class="header-inner">
+        <!-- Zone 1: Brand Mark (returns to centered home view when clicked) -->
+        <button
+          type="button"
+          id="brand-home-btn"
+          class="brand-button"
+          aria-label="Kestrel Home"
+        >
+          <svg
+            class="brand-mark-svg"
+            width="24"
+            height="24"
+            viewBox="0 0 24 24"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="2.2" />
+            <path
+              d="M15.5 15.5L20.5 20.5"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+            />
+            <circle cx="10.5" cy="10.5" r="2" fill="currentColor" />
+          </svg>
+          <span class="brand-name" data-i18n="brandTitle">Kestrel</span>
+        </button>
+
+        <!-- Compact Search Bar Slot (visible in results view) -->
+        <div id="header-search-slot" class="header-search-slot"></div>
+
+        <!-- Zone 3: Language Switcher, Theme Toggle, Add Document CTA -->
+        <div class="header-actions">
+          <div class="lang-select-wrap">
+            <label for="lang-select" class="sr-only" data-i18n="languageLabel">
+              Interface language
+            </label>
+            <select
+              id="lang-select"
+              class="lang-select"
+              aria-label="Interface language"
+            >
+              <option value="en">English</option>
+              <option value="hi">हिन्दी</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="ar">العربية</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            class="icon-btn"
+            aria-label="Toggle color theme"
+            aria-pressed="false"
+          >
+            <!-- Sun icon (shown in dark mode) -->
+            <svg
+              class="icon-sun"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <!-- Moon icon (shown in light mode) -->
+            <svg
+              class="icon-moon"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="open-add-doc-btn"
+            class="primary-action-btn"
+          >
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+            <span data-i18n="addDocButton">Add Document</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Shell -->
+    <main class="main-shell" id="main-content">
+      <!-- Hero / Home Search Centerpiece -->
+      <section class="home-stage" aria-label="Search home">
+        <div class="home-hero-copy">
+          <h1 class="home-title" data-i18n="brandTitle">Kestrel</h1>
+          <p class="home-subtitle" data-i18n="homeSubtitle">
+            Fast local full-text search with TF-IDF ranking and custom document indexing.
+          </p>
+        </div>
+
+        <!-- Reusable Search Form Container (moves between home-stage and header-search-slot) -->
+        <div id="home-search-anchor" class="home-search-anchor">
+          <form
+            id="search-form"
+            class="search-form"
+            role="search"
+            novalidate
+          >
+            <div class="search-input-shell">
+              <span class="search-leading-icon" aria-hidden="true">
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.3-4.3" />
+                </svg>
+              </span>
+
+              <label for="search-input" class="sr-only" data-i18n="searchPlaceholder">
+                Search articles, documentation, or your notes...
+              </label>
+              <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                autocomplete="off"
+                spellcheck="false"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded="false"
+                aria-controls="autocomplete-listbox"
+                placeholder="Search articles, documentation, or your notes..."
+              />
+
+              <button
+                type="button"
+                id="clear-search-btn"
+                class="clear-search-btn hidden"
+                aria-label="Clear search"
+              >
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
+
+              <button
+                type="submit"
+                id="search-submit-btn"
+                class="search-submit-btn"
+                data-i18n="searchButton"
+              >
+                Search
+              </button>
+            </div>
+
+            <!-- Live Autocomplete Dropdown -->
+            <ul
+              id="autocomplete-listbox"
+              class="autocomplete-listbox hidden"
+              role="listbox"
+              aria-label="Search suggestions"
+            ></ul>
+          </form>
+        </div>
+
+        <!-- Home Discovery Helpers: Quick Topics & Recent History -->
+        <div class="home-discovery" id="home-discovery">
+          <div class="discovery-row">
+            <span class="discovery-label" data-i18n="quickTryLabel">Try searching:</span>
+            <div class="discovery-links" id="quick-queries">
+              <button type="button" class="quick-query-btn" data-query="inverted index">
+                inverted index
+              </button>
+              <button type="button" class="quick-query-btn" data-query="quantum entanglement">
+                quantum entanglement
+              </button>
+              <button type="button" class="quick-query-btn" data-query="ada lovelace">
+                ada lovelace
+              </button>
+              <button type="button" class="quick-query-btn" data-query="rtl layout">
+                rtl layout
+              </button>
+            </div>
+          </div>
+
+          <div class="discovery-row hidden" id="recent-home-row">
+            <span class="discovery-label" data-i18n="recentSearchesLabel">
+              Recent searches:
+            </span>
+            <div class="discovery-links" id="recent-home-links"></div>
+            <button
+              type="button"
+              id="clear-history-btn"
+              class="text-link-btn"
+              data-i18n="clearHistory"
+            >
+              Clear history
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Results View Section -->
+      <section
+        id="results-stage"
+        class="results-stage hidden"
+        aria-label="Search results"
+      >
+        <!-- Filter Tabs & Sort Bar -->
+        <div class="results-toolbar">
+          <nav
+            id="category-tabs"
+            class="category-tabs"
+            aria-label="Filter results by category"
+            role="tablist"
+          ></nav>
+
+          <div class="sort-control">
+            <label for="sort-select" class="sort-label" data-i18n="sortLabel">
+              Sort by
+            </label>
+            <select id="sort-select" class="sort-select">
+              <option value="relevance" data-i18n="sortRelevance">Relevance</option>
+              <option value="date" data-i18n="sortDate">Newest Date</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Search Timing & Count Telemetry -->
+        <div class="results-meta-bar">
+          <p id="search-stats" class="search-stats" aria-live="polite"></p>
+        </div>
+
+        <!-- "Did you mean?" Suggestion Banner -->
+        <div id="did-you-mean-bar" class="did-you-mean-bar hidden">
+          <span data-i18n="didYouMeanPrefix">Did you mean:</span>
+          <button type="button" id="did-you-mean-btn" class="did-you-mean-btn"></button>
+        </div>
+
+        <!-- Ranked Search Results List -->
+        <div id="results-list" class="results-list" data-testid="results-list"></div>
+
+        <!-- Zero Results / Empty Query State -->
+        <div id="empty-state" class="empty-state hidden">
+          <svg
+            class="empty-icon"
+            width="36"
+            height="36"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+            <path d="M8 11h6" />
+          </svg>
+          <h2 id="empty-state-title" class="empty-state-title" data-i18n="noResultsTitle">
+            No matching documents found
+          </h2>
+          <p id="empty-state-desc" class="empty-state-desc" data-i18n="noResultsDesc">
+            Try different keywords, check your spelling, or switch category filters.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quiet Minimalist Footer -->
+    <footer class="site-footer" role="contentinfo">
+      <p id="footer-index-count" class="footer-note"></p>
+    </footer>
+
+    <!-- Add Custom Document Modal -->
+    <dialog
+      id="add-doc-dialog"
+      class="modal-dialog"
+      aria-labelledby="modal-add-title"
+    >
+      <div class="modal-card">
+        <div class="modal-header">
+          <div>
+            <h2 id="modal-add-title" class="modal-title" data-i18n="modalAddTitle">
+              Add Custom Document
+            </h2>
+            <p class="modal-desc" data-i18n="modalAddDesc">
+              Index your own article, note, or .txt file in real time. Saved locally in your browser.
+            </p>
+          </div>
+          <button
+            type="button"
+            id="close-add-doc-btn"
+            class="icon-btn"
+            aria-label="Close dialog"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="add-doc-form" class="modal-form" novalidate>
+          <div id="add-doc-error" class="form-error hidden" role="alert"></div>
+
+          <div class="form-field">
+            <label for="doc-title-input" class="form-label" data-i18n="fieldTitle">
+              Document Title
+            </label>
+            <input
+              type="text"
+              id="doc-title-input"
+              class="form-input"
+              required
+              placeholder="e.g., Distributed Consensus Notes"
+            />
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-field">
+              <label for="doc-url-input" class="form-label" data-i18n="fieldUrl">
+                URL or Tag
+              </label>
+              <input
+                type="text"
+                id="doc-url-input"
+                class="form-input"
+                placeholder="e.g., notes/raft-consensus or https://..."
+              />
+            </div>
+
+            <div class="form-field">
+              <label for="doc-category-select" class="form-label" data-i18n="fieldCategory">
+                Category
+              </label>
+              <select id="doc-category-select" class="form-input">
+                <option value="Custom Docs" data-i18n="filterCustom">Custom Docs</option>
+                <option value="Programming" data-i18n="filterProgramming">Programming</option>
+                <option value="Science" data-i18n="filterScience">Science</option>
+                <option value="History" data-i18n="filterHistory">History</option>
+                <option value="Design" data-i18n="filterDesign">Design</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <div class="label-row">
+              <label for="doc-content-input" class="form-label" data-i18n="fieldContent">
+                Document Content
+              </label>
+              <label for="doc-file-input" class="file-upload-label">
+                <span data-i18n="uploadChooseFile">Choose .txt file</span>
+                <input
+                  type="file"
+                  id="doc-file-input"
+                  class="sr-only"
+                  accept=".txt,.md,text/plain,text/markdown"
+                />
+              </label>
+            </div>
+            <p id="file-upload-feedback" class="file-feedback hidden"></p>
+            <textarea
+              id="doc-content-input"
+              class="form-textarea"
+              rows="5"
+              required
+              placeholder="Paste or write the full searchable text here..."
+            ></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button
+              type="button"
+              id="cancel-add-doc-btn"
+              class="secondary-btn"
+              data-i18n="cancelButton"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              id="submit-add-doc-btn"
+              class="primary-action-btn"
+              data-i18n="saveAndIndexButton"
+            >
+              Save &amp; Index
+            </button>
+          </div>
+        </form>
+
+        <!-- Saved Custom Documents Management List -->
+        <div id="saved-custom-docs-section" class="saved-docs-section hidden">
+          <h3 id="saved-docs-heading" class="saved-docs-heading"></h3>
+          <ul id="saved-custom-docs-list" class="saved-docs-list"></ul>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- Full Document Reader Modal -->
+    <dialog
+      id="reader-dialog"
+      class="modal-dialog"
+      aria-labelledby="reader-title"
+    >
+      <div class="modal-card modal-card-wide">
+        <div class="modal-header">
+          <div class="reader-head-copy">
+            <p id="reader-url" class="reader-url"></p>
+            <h2 id="reader-title" class="modal-title"></h2>
+            <p id="reader-meta" class="reader-meta"></p>
+          </div>
+          <button
+            type="button"
+            id="close-reader-btn"
+            class="icon-btn"
+            aria-label="Close dialog"
+          >
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div id="reader-body" class="reader-body"></div>
+      </div>
+    </dialog>
+
+    <!-- Live Status Toast -->
+    <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./script.js"></script>
+  </body>
+</html>

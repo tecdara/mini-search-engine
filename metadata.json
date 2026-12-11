@@ -1,0 +1,6 @@
+{
+  "name": "Kestrel Search",
+  "description": "A modern client-side mini search engine with inverted indexing, TF-IDF ranking, live autocomplete, custom document indexing, dark mode, and 5-language RTL-ready localization.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
